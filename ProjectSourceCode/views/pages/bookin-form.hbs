@@ -48,15 +48,6 @@
 
 					<form action="book-event" method="POST">
 						<input type="hidden" name="event_id" value="{{event.id}}">
-						<div class="mb-3">
-							<label for="name" class="form-label">Full name</label>
-							<input type="text" class="form-control" id="name" name="name" required maxlength="100">
-						</div>
-
-						<div class="mb-3">
-							<label for="email" class="form-label">Email</label>
-							<input type="email" class="form-control" id="email" name="email" value="{{user.email}}" required maxlength="100">
-						</div>
 
 						<div class="mb-3">
 							<label for="emergencyPhone" class="form-label">Emergency Contact Phone</label>
