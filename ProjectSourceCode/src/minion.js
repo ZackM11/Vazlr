@@ -17,8 +17,6 @@ const eventSchema = zod.object({
 
 const bookEventSchema = zod.object({
 	event_id: zod.coerce.number().int("Invalid event ID"),
-	name: zod.string().max(100),
-	email: zod.string().email("Invalid user email"),
 	emergencyPhone: zod.string().max(15),
 	emergencyName: zod.string().max(100),
 	notes: zod.string().max(500)
@@ -43,23 +41,46 @@ async function getEventByID(id) {
 		FROM events e
 		JOIN organizations o 
 		ON e.organization_id = o.user_id
-		WHERE e.id = ${id};`
+		WHERE e.id = ${id};
+	`;
 	return await db.one(query);
 }
 
+async function getUsersEvents(user_id) {
+	const query = `
+		SELECT e.title, e.start_time, e.end_time, e.address, e.city, e.zip, e.description, o.name AS org_name
+		FROM bookings b
+		JOIN events e ON b.event_id = e.id
+		JOIN organizations o ON e.organization_id = o.user_id
+		WHERE b.volunteer_id = '${user_id}'
+		ORDER BY e.start_time ASC;
+	`;
+	return await db.any(query);
+}
+
 router.get("/dashboard", requireAuth, async (req, res) => {
-	console.log(req.session.user); /* Example of how to access user session cookie */
 	let events;
+	let userEvents;
+	const msg = req.session.message;
+
+	delete req.session.message;
+
 	try {
 		events = await getEvents();
+		userEvents = await getUsersEvents(req.session.user.id);
 	} catch (err) {
 		res.status(400).json({
 			error: err,
 		});
 	}
+
+	console.log(userEvents);
+
 	res.render("pages/minion-dash", {
 		user: req.session.user,
-		events: events
+		events: events,
+		myEvents: userEvents,
+		msg: msg
 	});
 });
 
@@ -112,13 +133,16 @@ router.post("/book-event", requireAuth, async (req, res) => {
 		(event_id, volunteer_id, status, emergency_contact_name,
 			emergency_contact_phone, notes, waiver_accepted, booked_at)
 		VALUES ('${vbody.event_id}', '${req.session.user.id}',
-			'confirmed', '${vbody.emergencyName}', '${vbody.emergencyContactPhone}',
+			'confirmed', '${vbody.emergencyName}', '${vbody.emergencyPhone}',
 			'${vbody.notes}', TRUE, NOW());
 	`;
 	
 	try {
 		let result = await db.any(query);
-		res.redirect("volunteers/dashboard");
+
+		req.session.message = 'Event successfully booked!';
+		await req.session.save();
+		res.redirect("dashboard");
 	} catch (err) {
 		console.log(err);
 		res.render("pages/bookin-form", {

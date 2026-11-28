@@ -144,6 +144,15 @@ app.post("/register", async (req, res) => {
 					"INSERT INTO organizations (user_id, name) VALUES ($1, $2);",
 					[registeredUser.id, vbody.email.split("@")[0]],
 				);
+			} else { /* User is volunteer */
+				/* TODO: Update placeholders when register frontend is completed */
+				await transaction.none(
+					`INSERT INTO volunteers
+					(user_id, first_name, last_name, phone, city, zip)
+					VALUES ($1, $2, $3, $4, $5, $6);`,
+					[registeredUser.id, "First Name", "Last Name",
+						"phone", "City", "zip code"]
+				);
 			}
 
 			return registeredUser;
