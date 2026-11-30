@@ -23,6 +23,7 @@
        4. Title, card, inputs, radios, links
        5. Buttons .............. same .vz-btn look as home.hbs
        6. Login-only rules ..... the login form is styled as a card (no markup change)
+       7. Register-only rules .. the volunteer / organization field groups (legend + optional tag)
        ===================================================================== */
 
     /* ---------- 1. Colour tokens ---------- */
@@ -280,6 +281,43 @@
         margin-right: auto;
     }
 
+    /* ---------- 7. Register only: the role-specific profile fields (volunteer / organization) ---------- */
+    .vz-auth .vz-fieldset {
+        min-width: 0;
+        margin: 0 0 .5rem;
+        padding: 0;
+        border: 0;
+    }
+
+    .vz-auth .vz-fieldset legend {
+        float: none;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        width: 100%;
+        margin: 0 0 1rem;
+        padding: 0;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--vz-text);
+    }
+
+    .vz-auth .vz-fieldset legend::before {
+        content: "";
+        flex: none;
+        width: 1.5rem;
+        height: .3rem;
+        border-radius: 99px;
+        background: var(--vz-yellow);
+    }
+
+    .vz-auth .vz-optional {
+        font-weight: 400;
+        color: var(--vz-muted);
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .vz-btn {
             transition: none;
@@ -315,12 +353,12 @@
 
     <div class="card shadow-sm">
       <div class="card-body">
-        <form action="/register" method="POST">
+        <form action="/register" method="POST" data-selected-role="{{role}}">
 
           <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email" class="form-control" id="email" name="email"
-                   value="{{email}}" required maxlength="100">
+                   value="{{email}}" required maxlength="254">
           </div>
 
           <div class="mb-3">
@@ -349,6 +387,75 @@
             </div>
           </div>
 
+          {{!-- Profile fields, shown for the role chosen above (see the script at the bottom of this file).
+                Volunteer group fills the volunteers table: first_name, last_name, phone, city, zip.
+                Organization group fills the organizations table: name (sent as org_name), description, website, city.
+                The hidden group is disabled, so it is not validated and not submitted.
+                is_verified / verified_at are not asked here: an admin sets them. --}}
+          {{!-- STYLING: vz-fieldset and vz-optional are styled in the style block, section 7. --}}
+          <fieldset class="vz-fieldset" id="fields-volunteer">
+            <legend>About you</legend>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="first_name" class="form-label">First name</label>
+                <input type="text" class="form-control" id="first_name" name="first_name"
+                       value="{{first_name}}" required autocomplete="given-name">
+              </div>
+              <div class="col-sm-6">
+                <label for="last_name" class="form-label">Last name</label>
+                <input type="text" class="form-control" id="last_name" name="last_name"
+                       value="{{last_name}}" required autocomplete="family-name">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="phone" class="form-label">Phone <span class="vz-optional">(optional)</span></label>
+              <input type="tel" class="form-control" id="phone" name="phone"
+                     value="{{phone}}" maxlength="20" autocomplete="tel">
+            </div>
+
+            <div class="row g-3 mb-3 align-items-end">
+              <div class="col-sm-7">
+                <label for="volunteer_city" class="form-label">City <span class="vz-optional">(optional)</span></label>
+                <input type="text" class="form-control" id="volunteer_city" name="city"
+                       value="{{city}}" autocomplete="address-level2">
+              </div>
+              <div class="col-sm-5">
+                <label for="zip" class="form-label">ZIP code <span class="vz-optional">(optional)</span></label>
+                <input type="text" class="form-control" id="zip" name="zip"
+                       value="{{zip}}" maxlength="10" autocomplete="postal-code">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="vz-fieldset" id="fields-organization" hidden disabled>
+            <legend>About your organization</legend>
+
+            <div class="mb-3">
+              <label for="org_name" class="form-label">Organization name</label>
+              <input type="text" class="form-control" id="org_name" name="org_name"
+                     value="{{org_name}}" required maxlength="150" autocomplete="organization">
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description <span class="vz-optional">(optional)</span></label>
+              <textarea class="form-control" id="description" name="description" rows="3">{{description}}</textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="website" class="form-label">Website <span class="vz-optional">(optional)</span></label>
+              <input type="url" class="form-control" id="website" name="website"
+                     value="{{website}}" placeholder="https://example.org" autocomplete="url">
+            </div>
+
+            <div class="mb-3">
+              <label for="org_city" class="form-label">City <span class="vz-optional">(optional)</span></label>
+              <input type="text" class="form-control" id="org_city" name="city"
+                     value="{{city}}" autocomplete="address-level2">
+            </div>
+          </fieldset>
+
           {{!-- STYLING: vz-btn vz-btn-primary replaces Bootstrap blue btn-primary (style block, section 5). --}}
           <button type="submit" class="vz-btn vz-btn-primary w-100">Create account</button>
 
@@ -362,3 +469,37 @@
 
   </div>
 </div>
+
+{{!-- BEHAVIOUR (not styling): shows the volunteer or the organization fields to match the role radio.
+      If the server re-renders the form after an error and passes role back, that choice is restored. --}}
+<script>
+    (function () {
+        var form = document.querySelector('form[action="/register"]');
+        if (!form) { return; }
+
+        var groups = {
+            volunteer: document.getElementById('fields-volunteer'),
+            organization: document.getElementById('fields-organization')
+        };
+        var radios = form.querySelectorAll('input[name="role"]');
+
+        function showRole(role) {
+            Object.keys(groups).forEach(function (key) {
+                var active = key === role;
+                groups[key].hidden = !active;
+                groups[key].disabled = !active;
+            });
+        }
+
+        var saved = form.getAttribute('data-selected-role');
+        Array.prototype.forEach.call(radios, function (radio) {
+            if (saved && radio.value === saved) { radio.checked = true; }
+            radio.addEventListener('change', function () {
+                if (radio.checked) { showRole(radio.value); }
+            });
+        });
+
+        var checked = form.querySelector('input[name="role"]:checked');
+        showRole(checked ? checked.value : 'volunteer');
+    })();
+</script>
