@@ -35,6 +35,25 @@ const userRegisterSchema = zod.object({
 		.regex(
 			/^volunteer$|^organization$/,
 		) /* Will error if role is not volunteer or org */,
+	first_name: zod.string().trim().min(1).max(100).optional(),
+	last_name: zod.string().trim().min(1).max(100).optional(),
+}).superRefine((user, context) => {
+	if (user.role === "volunteer") {
+		if (!user.first_name) {
+			context.addIssue({
+				code: "custom",
+				path: ["first_name"],
+				message: "First name is required for volunteers.",
+			});
+		}
+		if (!user.last_name) {
+			context.addIssue({
+				code: "custom",
+				path: ["last_name"],
+				message: "Last name is required for volunteers.",
+			});
+		}
+	}
 });
 
 /* Configure HBS */
@@ -145,12 +164,11 @@ app.post("/register", async (req, res) => {
 					[registeredUser.id, vbody.email.split("@")[0]],
 				);
 			} else { /* User is volunteer */
-				/* TODO: Update placeholders when register frontend is completed */
 				await transaction.none(
 					`INSERT INTO volunteers
 					(user_id, first_name, last_name, phone, city, zip)
 					VALUES ($1, $2, $3, $4, $5, $6);`,
-					[registeredUser.id, "First Name", "Last Name",
+					[registeredUser.id, vbody.first_name, vbody.last_name,
 						"phone", "City", "zip code"]
 				);
 			}
