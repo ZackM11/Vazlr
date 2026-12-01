@@ -1,0 +1,688 @@
+/* =====================================================================
+   VAZLR THEME - the one place for site-wide styling.
+
+   Loaded on every page from views/partials/header.hbs (together with the small script that applies
+   the saved light/dark choice). The dashboards and calendar add their own rules in dashboard.css,
+   which reads the same tokens.
+
+   Palette: yellow is sampled from the header bar (#ffc107).
+   Light mode = white, black and yellow.  Dark mode = black and yellow.
+   The mode is the data-bs-theme attribute on the html element; the toggle lives in the nav bar.
+
+   1. Colour tokens
+   2. Bootstrap remap + page chrome ...... body, footer, yellow nav bar, theme toggle
+   3. Buttons ............................ one look for every button on the site
+   4. Forms, alerts, badges, modal ....... Bootstrap components, themed once
+   5. Home page (.vz-home)
+   6. Login / register / booking form / logout (.vz-auth)
+   ===================================================================== */
+
+/* ---------- 1. Colour tokens ---------- */
+:root {
+    --vz-yellow: #ffc107;
+    --vz-yellow-hover: #ffcd38;
+    --vz-ink: #0b0b0b;
+
+    --vz-bg: #ffffff;
+    --vz-surface: #ffffff;
+    --vz-soft: #fff3c4;                 /* pale yellow: success alerts, calendar events */
+    --vz-text: #0b0b0b;
+    --vz-muted: #4a4a4a;
+    --vz-border: #0b0b0b;
+    --vz-divider: #e4e4e4;
+    --vz-card-shadow: var(--vz-yellow);
+    --vz-focus: #0b0b0b;
+    --vz-accent-border: #0b0b0b;
+    --vz-ring: 0 0 0 3px #ffc107, 0 0 0 5px #0b0b0b;
+
+    --vz-input-bg: #ffffff;
+    --vz-input-border: #0b0b0b;
+    --vz-link: #0b0b0b;
+    --vz-sidebar-bg: #0b0b0b;
+    --vz-sidebar-edge: #0b0b0b;
+
+    --vz-btn-border: #0b0b0b;
+    --vz-btn-shadow: #0b0b0b;
+    --vz-btn-shadow-hover: #0b0b0b;
+    --vz-btn-outline-text: #0b0b0b;
+    --vz-btn-outline-border: #0b0b0b;
+    --vz-btn-outline-bg: #ffffff;
+    --vz-btn-outline-hover-border: #0b0b0b;
+}
+
+:root[data-bs-theme="dark"] {
+    --vz-bg: #000000;
+    --vz-surface: #0f0f0f;
+    --vz-soft: #2b2300;
+    --vz-text: #ffffff;
+    --vz-muted: #b0b0b0;
+    --vz-border: #3a3a3a;
+    --vz-divider: #2a2a2a;
+    --vz-focus: #ffc107;
+    --vz-accent-border: #ffc107;
+    --vz-ring: 0 0 0 3px rgba(255, 193, 7, .4);
+
+    --vz-input-bg: #000000;
+    --vz-input-border: #6e6e6e;
+    --vz-link: #ffc107;
+    --vz-sidebar-bg: #0f0f0f;
+    --vz-sidebar-edge: #2a2a2a;
+
+    --vz-btn-border: #ffc107;
+    --vz-btn-shadow: transparent;
+    --vz-btn-shadow-hover: rgba(255, 193, 7, .35);
+    --vz-btn-outline-text: #ffc107;
+    --vz-btn-outline-border: #ffc107;
+    --vz-btn-outline-bg: transparent;
+    --vz-btn-outline-hover-border: #ffc107;
+}
+
+/* ---------- 2. Bootstrap remap + page chrome ---------- */
+/* Pointing Bootstrap's own variables at the tokens themes every Bootstrap component at once. */
+:root[data-bs-theme] {
+    --bs-body-font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --bs-body-color: var(--vz-text);
+    --bs-body-bg: var(--vz-bg);
+    --bs-heading-color: var(--vz-text);
+    --bs-secondary-color: var(--vz-muted);
+}
+
+:root[data-bs-theme="light"] {
+    --bs-link-color-rgb: 11, 11, 11;
+    --bs-link-hover-color-rgb: 11, 11, 11;
+}
+
+:root[data-bs-theme="dark"] {
+    --bs-link-color-rgb: 255, 193, 7;
+    --bs-link-hover-color-rgb: 255, 205, 56;
+}
+
+/* Page background; the body is a column so the footer sits at the bottom of short pages. */
+:root[data-bs-theme] body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--vz-bg);
+    color: var(--vz-text);
+}
+
+/* Footer: flows after the page content instead of floating over it (it was fixed to the viewport). */
+:root[data-bs-theme] footer.fixed-bottom {
+    position: static;
+    padding: 1.25rem 0;
+}
+
+:root[data-bs-theme] footer,
+:root[data-bs-theme] footer a {
+    background-color: transparent;
+    color: var(--vz-muted);
+}
+
+:root[data-bs-theme] footer p {
+    margin: 0;
+}
+
+/* Yellow nav bar: identical in light and dark (nav.hbs also pins it to Bootstrap's light variables). */
+:root[data-bs-theme] .navbar.border-bottom {
+    border-bottom: 2px solid var(--vz-ink) !important;
+}
+
+:root[data-bs-theme] .navbar .btn.btn-sign-up {
+    border: 2px solid var(--vz-ink);
+    border-radius: .75rem;
+    background: var(--vz-ink);
+    color: #ffffff;
+    font-weight: 700;
+    transition: background-color .12s ease, color .12s ease, transform .12s ease;
+}
+
+:root[data-bs-theme] .navbar .btn.btn-sign-up:hover,
+:root[data-bs-theme] .navbar .btn.btn-sign-up:focus-visible {
+    background: #ffffff;
+    border-color: var(--vz-ink);
+    color: var(--vz-ink);
+    transform: translateY(-1px);
+}
+
+/* Light/dark toggle (lives in the nav bar, so its colours are fixed: black on yellow) */
+.vz-theme-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 2px solid var(--vz-ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--vz-ink);
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease, transform .12s ease;
+}
+
+.vz-theme-toggle:hover {
+    background: var(--vz-ink);
+    color: var(--vz-yellow);
+    transform: rotate(15deg);
+}
+
+.vz-theme-toggle:focus-visible {
+    outline: 3px solid var(--vz-ink);
+    outline-offset: 3px;
+}
+
+.vz-theme-toggle svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.vz-theme-toggle .vz-icon-sun { display: none; }
+:root[data-bs-theme="dark"] .vz-theme-toggle .vz-icon-sun { display: block; }
+:root[data-bs-theme="dark"] .vz-theme-toggle .vz-icon-moon { display: none; }
+
+/* ---------- 3. Buttons ---------- */
+/* 3a. The .vz-btn helper (home, login, register) */
+.vz-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .65rem 1.4rem;
+    border: 2px solid var(--vz-btn-border);
+    border-radius: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, color .12s ease;
+}
+
+.vz-btn-primary {
+    background: var(--vz-yellow);
+    color: var(--vz-ink);
+    box-shadow: 0 3px 0 var(--vz-btn-shadow);
+}
+
+.vz-btn-primary:hover {
+    background: var(--vz-yellow-hover);
+    color: var(--vz-ink);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--vz-btn-shadow-hover);
+}
+
+.vz-btn-outline {
+    background: var(--vz-btn-outline-bg);
+    color: var(--vz-btn-outline-text);
+    border-color: var(--vz-btn-outline-border);
+}
+
+.vz-btn-outline:hover {
+    background: var(--vz-yellow);
+    border-color: var(--vz-btn-outline-hover-border);
+    color: var(--vz-ink);
+    transform: translateY(-2px);
+}
+
+.vz-btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.vz-btn:focus-visible {
+    outline: 3px solid var(--vz-focus);
+    outline-offset: 3px;
+}
+
+/* 3b. Bootstrap buttons already in the markup (booking form, dashboards, create-event modal)
+       get the same look through Bootstrap's own button variables, so sizes like btn-sm still work. */
+:root[data-bs-theme] .btn.btn-primary,
+:root[data-bs-theme] .btn.btn-create-event {
+    --bs-btn-color: var(--vz-ink);
+    --bs-btn-bg: var(--vz-yellow);
+    --bs-btn-border-color: var(--vz-btn-border);
+    --bs-btn-hover-color: var(--vz-ink);
+    --bs-btn-hover-bg: var(--vz-yellow-hover);
+    --bs-btn-hover-border-color: var(--vz-btn-border);
+    --bs-btn-active-color: var(--vz-ink);
+    --bs-btn-active-bg: var(--vz-yellow-hover);
+    --bs-btn-active-border-color: var(--vz-btn-border);
+    --bs-btn-disabled-color: var(--vz-ink);
+    --bs-btn-disabled-bg: var(--vz-yellow);
+    --bs-btn-disabled-border-color: var(--vz-btn-border);
+    --bs-btn-border-width: 2px;
+    --bs-btn-border-radius: .75rem;
+    --bs-btn-font-weight: 700;
+    --bs-btn-focus-box-shadow: var(--vz-ring);
+    box-shadow: 0 3px 0 var(--vz-btn-shadow);
+    transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+
+:root[data-bs-theme] .btn.btn-primary:hover,
+:root[data-bs-theme] .btn.btn-create-event:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--vz-btn-shadow-hover);
+}
+
+:root[data-bs-theme] .btn.btn-outline-secondary,
+:root[data-bs-theme] .btn.btn-dark {
+    --bs-btn-color: var(--vz-btn-outline-text);
+    --bs-btn-bg: var(--vz-btn-outline-bg);
+    --bs-btn-border-color: var(--vz-btn-outline-border);
+    --bs-btn-hover-color: var(--vz-ink);
+    --bs-btn-hover-bg: var(--vz-yellow);
+    --bs-btn-hover-border-color: var(--vz-btn-outline-hover-border);
+    --bs-btn-active-color: var(--vz-ink);
+    --bs-btn-active-bg: var(--vz-yellow);
+    --bs-btn-active-border-color: var(--vz-btn-outline-hover-border);
+    --bs-btn-border-width: 2px;
+    --bs-btn-border-radius: .75rem;
+    --bs-btn-font-weight: 700;
+    --bs-btn-focus-box-shadow: var(--vz-ring);
+    transition: transform .12s ease, background-color .12s ease, color .12s ease;
+}
+
+:root[data-bs-theme] .btn.btn-outline-secondary:hover,
+:root[data-bs-theme] .btn.btn-dark:hover {
+    transform: translateY(-2px);
+}
+
+/* "Show all N" style link buttons */
+:root[data-bs-theme] .btn.btn-link {
+    --bs-btn-color: var(--vz-link);
+    --bs-btn-hover-color: var(--vz-link);
+    --bs-btn-active-color: var(--vz-link);
+    --bs-btn-font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--vz-yellow);
+    text-decoration-thickness: .2em;
+    text-underline-offset: .15em;
+    text-decoration-skip-ink: none;
+}
+
+/* ---------- 4. Forms, alerts, badges, modal ---------- */
+:root[data-bs-theme] .form-label {
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--vz-text);
+}
+
+:root[data-bs-theme] .form-text {
+    font-size: .85rem;
+}
+
+:root[data-bs-theme] .form-control,
+:root[data-bs-theme] .form-select {
+    border: 2px solid var(--vz-input-border);
+    border-radius: .75rem;
+    background-color: var(--vz-input-bg);
+    color: var(--vz-text);
+}
+
+:root[data-bs-theme] .form-control:not(.form-control-sm) {
+    padding: .65rem .9rem;
+}
+
+:root[data-bs-theme] .form-select:not(.form-select-sm) {
+    padding-top: .65rem;
+    padding-bottom: .65rem;
+    padding-left: .9rem;
+}
+
+:root[data-bs-theme] .form-control:focus,
+:root[data-bs-theme] .form-select:focus {
+    border-color: var(--vz-accent-border);
+    background-color: var(--vz-input-bg);
+    color: var(--vz-text);
+    box-shadow: var(--vz-ring);
+    outline: 0;
+}
+
+:root[data-bs-theme] .form-control:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--vz-input-bg) inset;
+    -webkit-text-fill-color: var(--vz-text);
+    caret-color: var(--vz-text);
+}
+
+/* Radio buttons and checkboxes: Bootstrap's blue becomes yellow with a black mark */
+:root[data-bs-theme] .form-check:not(.form-switch) {
+    padding-left: 1.85em;
+}
+
+:root[data-bs-theme] .form-check:not(.form-switch) .form-check-input {
+    width: 1.25em;
+    height: 1.25em;
+    margin-top: .15em;
+    margin-left: -1.85em;
+    border: 2px solid var(--vz-input-border);
+    background-color: var(--vz-input-bg);
+}
+
+:root[data-bs-theme] .form-check:not(.form-switch) .form-check-input:checked {
+    border-color: var(--vz-accent-border);
+    background-color: var(--vz-yellow);
+}
+
+:root[data-bs-theme] .form-check .form-check-input[type="radio"]:checked {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%230b0b0b'/%3e%3c/svg%3e");
+}
+
+:root[data-bs-theme] .form-check .form-check-input[type="checkbox"]:checked {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%230b0b0b' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+:root[data-bs-theme] .form-check .form-check-input:focus {
+    border-color: var(--vz-accent-border);
+    box-shadow: var(--vz-ring);
+}
+
+:root[data-bs-theme] .form-check-label {
+    color: var(--vz-text);
+    cursor: pointer;
+}
+
+/* Alerts: success is pale yellow with a black (light) or yellow (dark) border; errors keep Bootstrap's red */
+:root[data-bs-theme] .alert {
+    border-width: 2px;
+    border-radius: .75rem;
+    font-weight: 600;
+}
+
+:root[data-bs-theme] .alert-success {
+    --bs-alert-color: var(--vz-text);
+    --bs-alert-bg: var(--vz-soft);
+    --bs-alert-border-color: var(--vz-accent-border);
+}
+
+/* Green "success" text (✓ Open, ✓ Verified, logged-out heading) follows the text colour */
+:root[data-bs-theme] .text-success {
+    color: var(--vz-text) !important;
+}
+
+/* Count pills on the dashboards */
+:root[data-bs-theme] .badge.text-bg-light {
+    border: 2px solid var(--vz-btn-border);
+    background-color: var(--vz-yellow) !important;
+    color: var(--vz-ink) !important;
+}
+
+/* Create / edit event modal */
+:root[data-bs-theme] .modal-content {
+    --bs-modal-bg: var(--vz-surface);
+    --bs-modal-color: var(--vz-text);
+}
+
+:root[data-bs-theme] .modal-content.border-0 {
+    border: 2px solid var(--vz-border) !important;
+    box-shadow: 8px 8px 0 var(--vz-card-shadow);
+}
+
+/* ---------- 5. Home page ---------- */
+.vz-home {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+    color: var(--vz-text);
+}
+
+.vz-section + .vz-section {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.vz-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.vz-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.vz-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0 0 .5rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--vz-text);
+}
+
+.vz-eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: .3rem;
+    border-radius: 99px;
+    background: var(--vz-yellow);
+    flex: none;
+}
+
+.vz-title {
+    margin: 0 0 .75rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+    color: var(--vz-text);
+}
+
+.vz-mark {
+    background: linear-gradient(transparent 60%, var(--vz-yellow) 60%);
+    padding: 0 .1em;
+    color: var(--vz-text);
+}
+
+.vz-lead {
+    max-width: 54rem;
+    margin: 0 0 1.5rem;
+    font-size: 1.125rem;
+    color: var(--vz-muted);
+}
+
+.vz-section-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--vz-text);
+}
+
+.vz-section-sub {
+    margin: .35rem 0 0;
+    color: var(--vz-muted);
+}
+
+.vz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.vz-card {
+    position: relative;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--vz-surface);
+    border: 2px solid var(--vz-border);
+    border-radius: 1rem;
+    box-shadow: 5px 5px 0 var(--vz-card-shadow);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.vz-card::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: .3rem;
+    margin-bottom: 1rem;
+    border-radius: 99px;
+    background: var(--vz-accent-border);
+}
+
+.vz-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--vz-card-shadow);
+}
+
+:root[data-bs-theme="dark"] .vz-card:hover {
+    border-color: var(--vz-yellow);
+}
+
+.vz-card-title {
+    margin: 0 0 .4rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--vz-text);
+}
+
+.vz-card-text {
+    margin: 0;
+    font-size: .95rem;
+    color: var(--vz-muted);
+}
+
+/* ---------- 6. Login / register / booking form / logout (.vz-auth) ---------- */
+/* .vz-auth is added to each page's wrapper; vz-auth-login adds the login-only rules below. */
+.vz-auth {
+    --bs-box-shadow-sm: 5px 5px 0 var(--vz-card-shadow);
+
+    background: transparent;
+    color: var(--vz-text);
+    padding-top: clamp(1.75rem, 4vw, 3.5rem);
+    padding-bottom: 3rem;
+}
+
+/* Titles: yellow highlighter, same idea as "difference" on the home page */
+.vz-auth h1 {
+    display: table;
+    margin: 0 auto 1.5rem;
+    padding: 0 .15em;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    color: var(--vz-text);
+    background: linear-gradient(transparent 60%, var(--vz-yellow) 60%);
+}
+
+.vz-auth h2,
+.vz-auth h3 {
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+/* Bootstrap re-declares its card variables on .card itself, so they are set on the card here */
+.vz-auth .card {
+    --bs-card-bg: var(--vz-surface);
+    --bs-card-color: var(--vz-text);
+    --bs-card-border-color: var(--vz-border);
+    --bs-card-border-width: 2px;
+    --bs-card-border-radius: 1rem;
+    --bs-card-inner-border-radius: calc(1rem - 2px);
+    --bs-card-spacer-x: 1.75rem;
+    --bs-card-spacer-y: 1.75rem;
+}
+
+/* Links: black with a yellow underline in light mode, yellow in dark mode */
+.vz-auth a:not(.vz-btn):not(.btn) {
+    color: var(--vz-link);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--vz-yellow);
+    text-decoration-thickness: .2em;
+    text-underline-offset: .15em;
+    text-decoration-skip-ink: none;
+}
+
+.vz-auth a:not(.vz-btn):not(.btn):hover {
+    background-color: var(--vz-yellow);
+    color: var(--vz-ink);
+}
+
+.vz-auth a:not(.vz-btn):not(.btn):focus-visible {
+    outline: 3px solid var(--vz-focus);
+    outline-offset: 2px;
+}
+
+/* Login only: the existing form is styled as a card, text is centred, width matches Register */
+.vz-auth-login .col-md-6 {
+    width: 100%;
+    max-width: 480px;
+}
+
+.vz-auth-login form {
+    padding: 1.75rem;
+    background: var(--vz-surface);
+    border: 2px solid var(--vz-border);
+    border-radius: 1rem;
+    box-shadow: 5px 5px 0 var(--vz-card-shadow);
+}
+
+.vz-auth-login form + p {
+    text-align: center;
+    color: var(--vz-muted);
+}
+
+/* Error/flash messages line up with the card (456px = 480px column minus its padding) */
+.vz-auth-login .alert {
+    max-width: 456px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Register only: the role-specific profile fields (volunteer / organization) */
+.vz-auth .vz-fieldset {
+    min-width: 0;
+    margin: 0 0 .5rem;
+    padding: 0;
+    border: 0;
+}
+
+.vz-auth .vz-fieldset legend {
+    float: none;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--vz-text);
+}
+
+.vz-auth .vz-fieldset legend::before {
+    content: "";
+    flex: none;
+    width: 1.5rem;
+    height: .3rem;
+    border-radius: 99px;
+    background: var(--vz-yellow);
+}
+
+.vz-auth .vz-optional {
+    font-weight: 400;
+    color: var(--vz-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vz-btn,
+    .vz-card,
+    .vz-theme-toggle,
+    :root[data-bs-theme] .btn {
+        transition: none !important;
+    }
+}

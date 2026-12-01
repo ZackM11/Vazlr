@@ -1,1 +1,20 @@
 <!-- For testing (Please don't remove): SkibidiHeaderIncluded67 -->
+
+<!-- STYLING (site-wide): this partial is rendered first on every page, so the theme loads from here.
+     1. Bootstrap CSS: base components (also loaded again by some pages, which is harmless).
+     2. /css/theme.css: the whole theme - colours, buttons, forms, nav bar, footer, light and dark mode.
+        Dashboards and the calendar add /css/dashboard.css on top (loaded by those pages).
+     3. The script: applies the saved light or dark choice before the page paints. The toggle button is in nav.hbs. -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+<link href="/css/theme.css" rel="stylesheet">
+<script>
+    (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('vazlr-theme'); } catch (e) { /* storage unavailable */ }
+        if (theme !== 'light' && theme !== 'dark') {
+            theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-bs-theme', theme);
+    })();
+</script>
