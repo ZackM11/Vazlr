@@ -37,6 +37,9 @@ const userRegisterSchema = zod.object({
 		) /* Will error if role is not volunteer or org */,
 	first_name: zod.string().trim().min(1).max(100).optional(),
 	last_name: zod.string().trim().min(1).max(100).optional(),
+	phone: zod.string().trim().max(20).optional(),
+	city: zod.string().trim().max(100).optional(),
+	zip: zod.string().trim().max(20).optional(),
 }).superRefine((user, context) => {
 	if (user.role === "volunteer") {
 		if (!user.first_name) {
@@ -126,6 +129,7 @@ app.get("/orgs-test", (req, res) => {
 });
 
 app.post("/register", async (req, res) => {
+	console.log(req.body);
 	const zod_result = userRegisterSchema.safeParse(req.body);
 
 	/* Invalid req.body fields */
@@ -169,7 +173,7 @@ app.post("/register", async (req, res) => {
 					(user_id, first_name, last_name, phone, city, zip)
 					VALUES ($1, $2, $3, $4, $5, $6);`,
 					[registeredUser.id, vbody.first_name, vbody.last_name,
-						"phone", "City", "zip code"]
+						vbody.phone, vbody.city, vbody.zip]
 				);
 			}
 
