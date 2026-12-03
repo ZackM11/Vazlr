@@ -35,11 +35,19 @@ const userRegisterSchema = zod.object({
 		.regex(
 			/^volunteer$|^organization$/,
 		) /* Will error if role is not volunteer or org */,
+
+	/* Volunteer specific */
 	first_name: zod.string().trim().min(1).max(100).optional(),
 	last_name: zod.string().trim().min(1).max(100).optional(),
 	phone: zod.string().trim().max(20).optional(),
 	city: zod.string().trim().max(100).optional(),
 	zip: zod.string().trim().max(20).optional(),
+
+	/* Organization specific */
+	org_name: zod.string().trim().min(1).max(100).optional(),
+	description: zod.string().trim().max(500).optional(),
+	website: zod.string().url().trim().max(500).optional(),
+	city: zod.string().trim().max(100).optional(),
 }).superRefine((user, context) => {
 	if (user.role === "volunteer") {
 		if (!user.first_name) {
@@ -129,7 +137,6 @@ app.get("/orgs-test", (req, res) => {
 });
 
 app.post("/register", async (req, res) => {
-	console.log(req.body);
 	const zod_result = userRegisterSchema.safeParse(req.body);
 
 	/* Invalid req.body fields */
@@ -137,6 +144,7 @@ app.post("/register", async (req, res) => {
 		res.render("pages/register", {
 			error: "Unable to register user",
 		});
+		console.log(zod_result.error.flatten().fieldErrors);
 		return;
 	}
 
@@ -164,8 +172,11 @@ app.post("/register", async (req, res) => {
 
 			if (registeredUser.role === "organization") {
 				await transaction.none(
-					"INSERT INTO organizations (user_id, name) VALUES ($1, $2);",
-					[registeredUser.id, vbody.email.split("@")[0]],
+					`INSERT INTO organizations
+					(user_id, name, description, website, city)
+					VALUES ($1, $2, $3, $4, $5);`,
+					[registeredUser.id, vbody.org_name, vbody.description,
+						vbody.website, vbody.city]
 				);
 			} else { /* User is volunteer */
 				await transaction.none(
@@ -187,6 +198,7 @@ app.post("/register", async (req, res) => {
 			return;
 		}
 
+		console.log(err);
 		res.status(400).json({
 			error: err,
 		});
